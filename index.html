@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080c14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blutdruck">
+<meta name="description" content="Professioneller Blutdruck-Monitor mit Auswertung und Tipps">
+<title>BlutdruckMonitor</title>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifestData = {
+  name: "BlutdruckMonitor",
+  short_name: "Blutdruck",
+  description: "Professioneller Blutdruck-Monitor",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#080c14",
+  theme_color: "#080c14",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%23080c14'/%3E%3Cpath d='M96 140 C96 140 44 108 44 72 C44 54 58 40 76 40 C86 40 94 46 96 52 C98 46 106 40 116 40 C134 40 148 54 148 72 C148 108 96 140 96 140Z' fill='%236366f1'/%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%23080c14'/%3E%3Cpath d='M256 380 C256 380 110 290 110 190 C110 146 146 110 190 110 C216 110 238 124 256 144 C274 124 296 110 322 110 C366 110 402 146 402 190 C402 290 256 380 256 380Z' fill='%236366f1'/%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type: "application/json"});
+const manifestURL = URL.createObjectURL(blob);
+document.write('<link rel="manifest" href="' + manifestURL + '">');
+</script>
+
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --accent: #6366f1;
+    --accent-soft: rgba(99,102,241,0.15);
+    --text: #cbd5e1;
+    --text-dim: #475569;
+    --text-muted: #1e293b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, 'Times New Roman', serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* Header */
+  .header {
+    flex-shrink: 0;
+    padding: 20px 20px 14px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(99,102,241,0.06) 0%, transparent 100%);
+    position: relative; z-index: 1;
+  }
+  .header-sub { font-size: 9px; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; font-family: monospace; margin-bottom: 6px; }
+  .header h1 { font-size: 24px; font-weight: 400; color: #f1f5f9; letter-spacing: 1px; margin-bottom: 2px; }
+  .header h1 span { color: var(--accent); }
+  .header-date { font-size: 11px; color: var(--text-dim); font-family: monospace; }
+  .pulse-line { margin: 8px auto 0; display: block; }
+
+  /* Tabs */
+  .tabs {
+    flex-shrink: 0;
+    display: flex;
+    background: rgba(0,0,0,0.3);
+    border-bottom: 1px solid var(--border);
+    position: relative; z-index: 1;
+  }
+  .tab-btn {
+    flex: 1; padding: 12px 4px; background: none; border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted); font-size: 10px; letter-spacing: 1.5px;
+    text-transform: uppercase; cursor: pointer; font-family: monospace;
+    font-weight: 700; transition: all 0.2s; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Scroll area */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    position: relative; z-index: 1;
+  }
+  .inner { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px 18px; margin-bottom: 16px; }
+  .card-title { font-size: 9px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; font-family: monospace; margin-bottom: 22px; }
+
+  /* Inputs */
+  .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .input-label { font-size: 9px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; font-family: monospace; margin-bottom: 4px; }
+  .input-hint { font-size: 10px; color: #334155; font-family: monospace; margin-bottom: 8px; }
+  .bp-input {
+    width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 14px 8px; color: #f1f5f9; font-size: 36px; font-weight: 300;
+    text-align: center; outline: none; font-family: monospace;
+    -webkit-appearance: none; -moz-appearance: textfield; appearance: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .bp-input::-webkit-outer-spin-button, .bp-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .bp-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+  .input-unit { font-size: 9px; color: #1e293b; text-align: center; margin-top: 5px; font-family: monospace; }
+
+  /* Preview */
+  .preview-badge {
+    border-radius: 10px; padding: 11px 14px; margin-bottom: 18px;
+    display: flex; align-items: center; gap: 10px;
+    animation: fadeIn 0.25s ease;
+  }
+  .preview-badge .bv { color: #475569; font-size: 12px; margin-left: auto; font-family: monospace; }
+
+  /* Save button */
+  .save-btn {
+    width: 100%; padding: 16px; border: none; border-radius: 12px;
+    color: white; font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    cursor: pointer; font-family: monospace; font-weight: 700;
+    transition: all 0.3s; -webkit-tap-highlight-color: transparent;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    box-shadow: 0 4px 20px rgba(99,102,241,0.3);
+  }
+  .save-btn:disabled { background: rgba(255,255,255,0.05); color: #334155; box-shadow: none; cursor: not-allowed; }
+  .save-btn.saved { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 4px 20px rgba(34,197,94,0.3); }
+
+  /* Reference */
+  .ref-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 16px; }
+  .ref-title { font-size: 9px; letter-spacing: 3px; color: #334155; text-transform: uppercase; font-family: monospace; margin-bottom: 12px; }
+  .ref-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); align-items: center; }
+  .ref-row:last-child { border-bottom: none; }
+  .ref-val { color: #334155; font-size: 12px; font-family: monospace; }
+  .ref-lbl { font-size: 11px; font-weight: 700; font-family: monospace; }
+
+  /* Latest card */
+  .latest-card { border-radius: 16px; padding: 24px 18px; margin-bottom: 16px; text-align: center; position: relative; overflow: hidden; }
+  .latest-title { font-size: 9px; letter-spacing: 4px; text-transform: uppercase; font-family: monospace; margin-bottom: 16px; }
+  .latest-val { font-size: 58px; font-weight: 300; color: #f8fafc; line-height: 1; font-family: monospace; }
+  .latest-sep { font-size: 28px; color: #334155; }
+  .latest-unit { font-size: 11px; color: #475569; font-family: monospace; margin-bottom: 16px; }
+  .cat-pill { display: inline-flex; align-items: center; gap: 8px; border-radius: 20px; padding: 7px 18px; }
+  .cat-pill-text { font-weight: 700; font-size: 14px; font-family: monospace; }
+  .latest-time { font-size: 11px; color: #334155; margin-top: 14px; font-family: monospace; }
+
+  /* Avg */
+  .avg-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .avg-label { font-size: 9px; color: #334155; letter-spacing: 2px; text-transform: uppercase; font-family: monospace; margin-bottom: 4px; }
+  .avg-val { font-size: 24px; font-weight: 300; font-family: monospace; color: #e2e8f0; }
+
+  /* Tips */
+  .tips-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; padding: 18px 16px; }
+  .tips-title { font-size: 9px; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; font-family: monospace; margin-bottom: 16px; }
+  .tip-row { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .tip-row:last-child { border-bottom: none; }
+  .tip-num { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; font-family: monospace; }
+  .tip-text { font-size: 13px; color: #94a3b8; line-height: 1.7; }
+
+  /* Verlauf */
+  .verlauf-count { font-size: 9px; color: #334155; letter-spacing: 3px; text-transform: uppercase; font-family: monospace; margin-bottom: 14px; }
+  .entry { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 13px 14px; margin-bottom: 9px; display: flex; align-items: center; gap: 12px; }
+  .entry-val { font-size: 22px; font-weight: 300; font-family: monospace; color: #f1f5f9; }
+  .entry-time { font-size: 11px; color: #334155; margin-top: 3px; font-family: monospace; }
+  .entry-cat { font-size: 11px; font-weight: 700; font-family: monospace; margin-bottom: 7px; }
+  .del-btn { background: none; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 5px 10px; color: #334155; cursor: pointer; font-size: 10px; font-family: monospace; }
+
+  /* Empty */
+  .empty { text-align: center; padding: 60px 20px; color: #334155; }
+  .empty-icon { font-size: 44px; margin-bottom: 14px; opacity: 0.35; }
+  .empty-text { font-family: monospace; font-size: 13px; letter-spacing: 1px; }
+
+  /* Install banner */
+  .install-banner {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(99,102,241,0.95); backdrop-filter: blur(10px);
+    padding: 14px 18px; display: flex; align-items: center; gap: 12px;
+    border-top: 1px solid rgba(255,255,255,0.2);
+    animation: slideUp 0.3s ease;
+  }
+  .install-banner p { flex: 1; font-size: 13px; color: white; font-family: monospace; }
+  .install-btn { background: white; color: #4f46e5; border: none; border-radius: 8px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: monospace; white-space: nowrap; }
+  .install-close { background: none; border: none; color: rgba(255,255,255,0.6); font-size: 20px; cursor: pointer; padding: 0 4px; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 0 20px 10px; color: #1e293b; font-size: 9px; font-family: monospace; letter-spacing: 1px; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-sub">◈ Medizinisches Monitoring ◈</div>
+  <h1>Blutdruck<span>Monitor</span></h1>
+  <div class="header-date" id="headerDate"></div>
+  <svg class="pulse-line" id="pulsesvg" width="80" height="28" viewBox="0 0 80 28" style="display:none;">
+    <polyline id="pulsePath" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('eingabe',this)">⊕ Messung</button>
+  <button class="tab-btn" onclick="switchTab('auswertung',this)">◎ Auswertung</button>
+  <button class="tab-btn" onclick="switchTab('verlauf',this)">≡ Verlauf</button>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+  <div class="inner">
+
+    <!-- EINGABE -->
+    <div id="tab-eingabe">
+      <div class="card">
+        <div class="card-title">Neue Messung eintragen</div>
+        <div class="input-grid">
+          <div>
+            <div class="input-label">Systolisch</div>
+            <div class="input-hint">Oberer Wert</div>
+            <input type="number" class="bp-input" id="sys" placeholder="—" min="60" max="300" inputmode="numeric" oninput="updatePreview()">
+            <div class="input-unit">mmHg</div>
+          </div>
+          <div>
+            <div class="input-label">Diastolisch</div>
+            <div class="input-hint">Unterer Wert</div>
+            <input type="number" class="bp-input" id="dia" placeholder="—" min="40" max="200" inputmode="numeric" oninput="updatePreview()">
+            <div class="input-unit">mmHg</div>
+          </div>
+        </div>
+        <div id="preview" style="display:none;" class="preview-badge"></div>
+        <button class="save-btn" id="saveBtn" onclick="saveMeasurement()" disabled>Messung speichern</button>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-title">Referenzwerte WHO</div>
+        <div class="ref-row"><span class="ref-val">&lt; 120 / 80</span><span class="ref-lbl" style="color:#4ade80">Optimal</span></div>
+        <div class="ref-row"><span class="ref-val">&lt; 130 / 85</span><span class="ref-lbl" style="color:#a3e635">Normal</span></div>
+        <div class="ref-row"><span class="ref-val">&lt; 140 / 90</span><span class="ref-lbl" style="color:#facc15">Hochnormal</span></div>
+        <div class="ref-row"><span class="ref-val">&lt; 160 / 100</span><span class="ref-lbl" style="color:#fb923c">Hypertonie Grad 1</span></div>
+        <div class="ref-row"><span class="ref-val">&lt; 180 / 110</span><span class="ref-lbl" style="color:#f87171">Hypertonie Grad 2</span></div>
+        <div class="ref-row"><span class="ref-val">≥ 180 / 110</span><span class="ref-lbl" style="color:#ef4444">Hypertonie Grad 3</span></div>
+      </div>
+    </div>
+
+    <!-- AUSWERTUNG -->
+    <div id="tab-auswertung" style="display:none;">
+      <div id="auswertung-content"></div>
+    </div>
+
+    <!-- VERLAUF -->
+    <div id="tab-verlauf" style="display:none;">
+      <div id="verlauf-content"></div>
+    </div>
+
+  </div>
+  <div class="footer">Diese App ersetzt keine ärztliche Beratung.</div>
+</div>
+
+<!-- Install Banner -->
+<div class="install-banner" id="installBanner" style="display:none;">
+  <p>📲 App auf Homescreen installieren?</p>
+  <button class="install-btn" id="installBtn">Installieren</button>
+  <button class="install-close" onclick="document.getElementById('installBanner').style.display='none'">✕</button>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = "blutdruck_pwa_v1";
+
+const CATS = [
+  { label:"Optimal",           color:"#4ade80", score:0, icon:"◆", test:(s,d)=>s<120&&d<80  },
+  { label:"Normal",            color:"#a3e635", score:1, icon:"◆", test:(s,d)=>s<130&&d<85  },
+  { label:"Hochnormal",        color:"#facc15", score:2, icon:"▲", test:(s,d)=>s<140&&d<90  },
+  { label:"Hypertonie Grad 1", color:"#fb923c", score:3, icon:"▲", test:(s,d)=>s<160&&d<100 },
+  { label:"Hypertonie Grad 2", color:"#f87171", score:4, icon:"●", test:(s,d)=>s<180&&d<110 },
+  { label:"Hypertonie Grad 3", color:"#ef4444", score:5, icon:"●", test:()=>true             },
+];
+
+const TIPS = {
+  0:["Hervorragend! Ihr Blutdruck ist optimal. Halten Sie Ihren gesunden Lebensstil bei.","Regelmäßige Bewegung (min. 150 Min./Woche) stärkt das Herz-Kreislauf-System.","Eine ausgewogene mediterrane Ernährung trägt zur langfristigen Herzgesundheit bei."],
+  1:["Ihr Blutdruck ist normal. Kleine Anpassungen können ihn weiter verbessern.","Reduzieren Sie die Kochsalzzufuhr auf unter 5–6 g täglich.","Achten Sie auf ausreichend Schlaf (7–9 Stunden) für eine stabile Herzfunktion."],
+  2:["Hochnormaler Blutdruck – handeln Sie jetzt, bevor Hypertonie entsteht.","Bewegen Sie sich täglich mindestens 30 Minuten: Spaziergang, Rad fahren, Schwimmen.","Reduzieren Sie Alkohol und vermeiden Sie Rauchen konsequent."],
+  3:["Leichte Hypertonie erkannt. Sprechen Sie mit Ihrem Arzt über weitere Maßnahmen.","Gewichtsreduktion um bereits 5 kg kann den Blutdruck deutlich senken.","Erlernen Sie Entspannungstechniken wie Meditation oder progressive Muskelentspannung.","Messen Sie Ihren Blutdruck regelmäßig morgens und abends."],
+  4:["Mittlere Hypertonie – bitte suchen Sie zeitnah ärztlichen Rat auf.","Medikamentöse Therapie kann notwendig sein – sprechen Sie Ihren Arzt an.","Strenge Salzreduktion und DASH-Diät sind bei diesem Grad besonders wirksam.","Vermeiden Sie starken Koffeinkonsum und körperliche Überlastung."],
+  5:["Schwere Hypertonie – bitte suchen Sie umgehend einen Arzt auf!","Nehmen Sie vorgeschriebene Medikamente konsequent und regelmäßig ein.","Führen Sie ein Blutdrucktagebuch und bringen Sie es zu jedem Arzttermin mit.","Vermeiden Sie Stress aktiv – er kann den Blutdruck kurzfristig stark erhöhen."],
+};
+
+function getCat(s,d){ return CATS.find(c=>c.test(s,d)); }
+function fmtDate(iso){ return new Date(iso).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}); }
+function fmtTime(iso){ return new Date(iso).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); }
+
+function loadData(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]; }catch{ return []; } }
+function saveData(d){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(d)); }catch{} }
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.getElementById("headerDate").textContent = new Date().toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+updatePulse();
+
+function updatePulse(){
+  const data = loadData();
+  if(!data.length) return;
+  const cat = getCat(data[0].sys, data[0].dia);
+  const svg = document.getElementById("pulsesvg");
+  const path = document.getElementById("pulsePath");
+  if(path){
+    path.setAttribute("stroke", cat.color);
+    path.setAttribute("points","0,14 10,14 16,3 22,25 28,14 38,14 44,9 50,19 56,14 80,14");
+    path.style.filter = `drop-shadow(0 0 3px ${cat.color})`;
+    document.getElementById("pulsesvg") && (document.getElementById("pulsesvg").style.display="block");
+  }
+  document.getElementById("pulsesvg") && (document.getElementById("pulsesvg").style.display="block");
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function switchTab(name, btn){
+  ["eingabe","auswertung","verlauf"].forEach(t=>{
+    document.getElementById("tab-"+t).style.display = t===name?"block":"none";
+  });
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  if(name==="auswertung") renderAuswertung();
+  if(name==="verlauf") renderVerlauf();
+}
+
+// ── EINGABE ───────────────────────────────────────────────────────────────────
+function updatePreview(){
+  const s=parseInt(document.getElementById("sys").value);
+  const d=parseInt(document.getElementById("dia").value);
+  const btn=document.getElementById("saveBtn");
+  const prev=document.getElementById("preview");
+  if(!isNaN(s)&&!isNaN(d)&&s>=60&&s<=300&&d>=40&&d<=200){
+    btn.disabled=false;
+    const cat=getCat(s,d);
+    prev.style.display="flex";
+    prev.style.background=cat.color+"18";
+    prev.style.border="1px solid "+cat.color+"44";
+    prev.innerHTML=`<span style="color:${cat.color};font-size:16px">${cat.icon}</span><span style="color:${cat.color};font-weight:700;font-size:13px;font-family:monospace">${cat.label}</span><span class="bv">${s}/${d} mmHg</span>`;
+  } else {
+    btn.disabled=true;
+    prev.style.display="none";
+  }
+}
+
+function saveMeasurement(){
+  const s=parseInt(document.getElementById("sys").value);
+  const d=parseInt(document.getElementById("dia").value);
+  if(isNaN(s)||isNaN(d)) return;
+  const data=loadData();
+  data.unshift({id:Date.now(),date:new Date().toISOString(),sys:s,dia:d});
+  saveData(data);
+  document.getElementById("sys").value="";
+  document.getElementById("dia").value="";
+  document.getElementById("preview").style.display="none";
+  document.getElementById("saveBtn").disabled=true;
+  const btn=document.getElementById("saveBtn");
+  btn.textContent="✓ Gespeichert";
+  btn.classList.add("saved");
+  updatePulse();
+  setTimeout(()=>{
+    btn.textContent="Messung speichern";
+    btn.classList.remove("saved");
+    switchTab("auswertung", document.querySelectorAll(".tab-btn")[1]);
+  },1200);
+}
+
+// ── AUSWERTUNG ────────────────────────────────────────────────────────────────
+function renderAuswertung(){
+  const data=loadData();
+  const el=document.getElementById("auswertung-content");
+  if(!data.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">♡</div><div class="empty-text">Noch keine Messungen vorhanden.</div></div>`;
+    return;
+  }
+  const m=data[0], cat=getCat(m.sys,m.dia), tips=TIPS[cat.score];
+
+  let avgHtml="";
+  if(data.length>1){
+    const aS=Math.round(data.reduce((a,x)=>a+x.sys,0)/data.length);
+    const aD=Math.round(data.reduce((a,x)=>a+x.dia,0)/data.length);
+    const aC=getCat(aS,aD);
+    // sparkline
+    const vals=data.map(x=>x.sys).slice(0,10).reverse();
+    const mn=Math.min(...vals)-5, mx=Math.max(...vals)+5;
+    const pts=vals.map((v,i)=>`${(i/(vals.length-1))*80},${28-((v-mn)/(mx-mn))*28}`).join(" ");
+    avgHtml=`<div class="avg-card">
+      <div>
+        <div class="avg-label">Ø Durchschnitt (${data.length} Messungen)</div>
+        <div class="avg-val">${aS}/${aD} <span style="font-size:11px;color:#475569">mmHg</span></div>
+      </div>
+      <div style="text-align:right">
+        <svg width="80" height="28" viewBox="0 0 80 28"><polyline points="${pts}" fill="none" stroke="${aC.color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
+        <div style="color:${aC.color};font-size:11px;font-weight:700;font-family:monospace;margin-top:2px">${aC.label}</div>
+      </div>
+    </div>`;
+  }
+
+  const tipsHtml=tips.map((t,i)=>`
+    <div class="tip-row">
+      <div class="tip-num" style="background:${cat.color}18;border:1px solid ${cat.color}44;color:${cat.color}">${i+1}</div>
+      <div class="tip-text">${t}</div>
+    </div>`).join("");
+
+  el.innerHTML=`
+    <div class="latest-card" style="background:linear-gradient(135deg,${cat.color}1A,rgba(0,0,0,0.2));border:1px solid ${cat.color}44;">
+      <div class="latest-title" style="color:${cat.color}">Letzte Messung</div>
+      <div class="latest-val">${m.sys}<span class="latest-sep">/</span>${m.dia}</div>
+      <div class="latest-unit">mmHg</div>
+      <div class="cat-pill" style="background:${cat.color}18;border:1px solid ${cat.color}44">
+        <span style="color:${cat.color}">${cat.icon}</span>
+        <span class="cat-pill-text" style="color:${cat.color}">${cat.label}</span>
+      </div>
+      <div class="latest-time">${fmtDate(m.date)} · ${fmtTime(m.date)} Uhr</div>
+    </div>
+    ${avgHtml}
+    <div class="tips-card">
+      <div class="tips-title">◈ Empfehlungen & Tipps</div>
+      ${tipsHtml}
+    </div>`;
+}
+
+// ── VERLAUF ───────────────────────────────────────────────────────────────────
+function renderVerlauf(){
+  const data=loadData();
+  const el=document.getElementById("verlauf-content");
+  if(!data.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">≡</div><div class="empty-text">Kein Verlauf vorhanden.</div></div>`;
+    return;
+  }
+  el.innerHTML=`<div class="verlauf-count">${data.length} Messung${data.length!==1?"en":""} gespeichert</div>`
+    +data.map((m,i)=>{
+      const cat=getCat(m.sys,m.dia);
+      return `<div class="entry" style="border-left:3px solid ${cat.color};opacity:${i===0?1:0.85}">
+        <div style="flex:1">
+          <div class="entry-val">${m.sys}<span style="color:#334155">/</span>${m.dia} <span style="font-size:10px;color:#475569">mmHg</span></div>
+          <div class="entry-time">${fmtDate(m.date)} · ${fmtTime(m.date)} Uhr</div>
+        </div>
+        <div style="text-align:right">
+          <div class="entry-cat" style="color:${cat.color}">${cat.icon} ${cat.label}</div>
+          <button class="del-btn" onclick="delEntry(${m.id})">löschen</button>
+        </div>
+      </div>`;
+    }).join("");
+}
+
+function delEntry(id){
+  const data=loadData().filter(m=>m.id!==id);
+  saveData(data);
+  renderVerlauf();
+}
+
+// ── PWA / SERVICE WORKER ──────────────────────────────────────────────────────
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  setTimeout(()=>{ document.getElementById("installBanner").style.display="flex"; },2000);
+});
+
+document.getElementById("installBtn").addEventListener("click",async()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const {outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById("installBanner").style.display="none";
+});
+
+window.addEventListener("appinstalled",()=>{
+  document.getElementById("installBanner").style.display="none";
+});
+
+// Register Service Worker for offline support
+if("serviceWorker" in navigator){
+  const swCode=`
+const CACHE="bpmonitor-v1";
+const ASSETS=[self.location.pathname];
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
+self.addEventListener("fetch",e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const clone=res.clone();caches.open(CACHE).then(c=>c.put(e.request,clone));return res;}))));
+  `;
+  const swBlob=new Blob([swCode],{type:"application/javascript"});
+  const swURL=URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL).catch(()=>{});
+}
+</script>
+</body>
+</html>
