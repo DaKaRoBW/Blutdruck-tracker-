@@ -9,225 +9,173 @@
 <meta name="apple-mobile-web-app-title" content="Blutdruck">
 <meta name="description" content="Professioneller Blutdruck-Monitor mit Auswertung und Tipps">
 <title>BlutdruckMonitor</title>
-
-<!-- PWA Manifest inline -->
 <script>
 const manifestData = {
-  name: "BlutdruckMonitor",
-  short_name: "Blutdruck",
+  name: "BlutdruckMonitor", short_name: "Blutdruck",
   description: "Professioneller Blutdruck-Monitor",
-  start_url: "./",
-  display: "standalone",
-  background_color: "#080c14",
-  theme_color: "#080c14",
-  orientation: "portrait",
+  start_url: "./", display: "standalone",
+  background_color: "#080c14", theme_color: "#080c14", orientation: "portrait",
   icons: [
     { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%23080c14'/%3E%3Cpath d='M96 140 C96 140 44 108 44 72 C44 54 58 40 76 40 C86 40 94 46 96 52 C98 46 106 40 116 40 C134 40 148 54 148 72 C148 108 96 140 96 140Z' fill='%236366f1'/%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" },
     { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%23080c14'/%3E%3Cpath d='M256 380 C256 380 110 290 110 190 C110 146 146 110 190 110 C216 110 238 124 256 144 C274 124 296 110 322 110 C366 110 402 146 402 190 C402 290 256 380 256 380Z' fill='%236366f1'/%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml" }
   ]
 };
-const blob = new Blob([JSON.stringify(manifestData)], {type: "application/json"});
-const manifestURL = URL.createObjectURL(blob);
-document.write('<link rel="manifest" href="' + manifestURL + '">');
+const blob = new Blob([JSON.stringify(manifestData)], {type:"application/json"});
+document.write('<link rel="manifest" href="' + URL.createObjectURL(blob) + '">');
 </script>
-
 <style>
-  :root {
-    --bg: #080c14;
-    --surface: rgba(255,255,255,0.04);
-    --border: rgba(255,255,255,0.08);
-    --accent: #6366f1;
-    --accent-soft: rgba(99,102,241,0.15);
-    --text: #cbd5e1;
-    --text-dim: #475569;
-    --text-muted: #1e293b;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; overflow: hidden; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: Georgia, 'Times New Roman', serif;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-  }
+:root {
+  --bg: #080c14; --surface: rgba(255,255,255,0.04); --border: rgba(255,255,255,0.08);
+  --accent: #6366f1; --text: #cbd5e1; --dim: #475569; --muted: #1e293b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html,body { height:100%; overflow:hidden; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: Georgia,'Times New Roman',serif;
+  display:flex; flex-direction:column; height:100vh; height:100dvh;
+}
+body::before {
+  content:''; position:fixed; inset:0; z-index:0;
+  background-image: linear-gradient(rgba(99,102,241,0.04) 1px,transparent 1px), linear-gradient(90deg,rgba(99,102,241,0.04) 1px,transparent 1px);
+  background-size:40px 40px; pointer-events:none;
+}
 
-  /* Background grid */
-  body::before {
-    content: '';
-    position: fixed; inset: 0; z-index: 0;
-    background-image:
-      linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-  }
+/* HEADER */
+.header { flex-shrink:0; padding:18px 20px 12px; text-align:center; border-bottom:1px solid var(--border); background:linear-gradient(180deg,rgba(99,102,241,0.07) 0%,transparent 100%); position:relative; z-index:1; }
+.header-sub { font-size:9px; letter-spacing:4px; color:var(--accent); text-transform:uppercase; font-family:monospace; margin-bottom:5px; }
+.header h1 { font-size:22px; font-weight:400; color:#f1f5f9; letter-spacing:1px; margin-bottom:2px; }
+.header h1 span { color:var(--accent); }
+.header-date { font-size:11px; color:var(--dim); font-family:monospace; }
 
-  /* Header */
-  .header {
-    flex-shrink: 0;
-    padding: 20px 20px 14px;
-    text-align: center;
-    border-bottom: 1px solid var(--border);
-    background: linear-gradient(180deg, rgba(99,102,241,0.06) 0%, transparent 100%);
-    position: relative; z-index: 1;
-  }
-  .header-sub { font-size: 9px; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; font-family: monospace; margin-bottom: 6px; }
-  .header h1 { font-size: 24px; font-weight: 400; color: #f1f5f9; letter-spacing: 1px; margin-bottom: 2px; }
-  .header h1 span { color: var(--accent); }
-  .header-date { font-size: 11px; color: var(--text-dim); font-family: monospace; }
-  .pulse-line { margin: 8px auto 0; display: block; }
+/* TABS */
+.tabs { flex-shrink:0; display:flex; background:rgba(0,0,0,0.3); border-bottom:1px solid var(--border); position:relative; z-index:1; }
+.tab-btn { flex:1; padding:11px 2px; background:none; border:none; border-bottom:2px solid transparent; color:#334155; font-size:9px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; font-family:monospace; font-weight:700; transition:all 0.2s; }
+.tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
 
-  /* Tabs */
-  .tabs {
-    flex-shrink: 0;
-    display: flex;
-    background: rgba(0,0,0,0.3);
-    border-bottom: 1px solid var(--border);
-    position: relative; z-index: 1;
-  }
-  .tab-btn {
-    flex: 1; padding: 12px 4px; background: none; border: none;
-    border-bottom: 2px solid transparent;
-    color: var(--text-muted); font-size: 10px; letter-spacing: 1.5px;
-    text-transform: uppercase; cursor: pointer; font-family: monospace;
-    font-weight: 700; transition: all 0.2s; -webkit-tap-highlight-color: transparent;
-  }
-  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+/* SCROLL */
+.content { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; position:relative; z-index:1; }
+.inner { max-width:480px; margin:0 auto; padding:18px 14px 50px; }
 
-  /* Scroll area */
-  .content {
-    flex: 1;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    position: relative; z-index: 1;
-  }
-  .inner { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+/* CARDS */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px 16px; margin-bottom:14px; }
+.card-title { font-size:9px; letter-spacing:3px; color:var(--accent); text-transform:uppercase; font-family:monospace; margin-bottom:20px; }
 
-  /* Cards */
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px 18px; margin-bottom: 16px; }
-  .card-title { font-size: 9px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; font-family: monospace; margin-bottom: 22px; }
+/* INPUTS */
+.input-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+.input-label { font-size:9px; color:#64748b; letter-spacing:2px; text-transform:uppercase; font-family:monospace; margin-bottom:3px; }
+.input-hint { font-size:10px; color:#334155; font-family:monospace; margin-bottom:7px; }
+.bp-input {
+  width:100%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);
+  border-radius:10px; padding:12px 6px; color:#f1f5f9; font-size:34px; font-weight:300;
+  text-align:center; outline:none; font-family:monospace;
+  -webkit-appearance:none; -moz-appearance:textfield; appearance:none;
+  transition:border-color 0.2s, box-shadow 0.2s;
+}
+.bp-input::-webkit-outer-spin-button,.bp-input::-webkit-inner-spin-button{-webkit-appearance:none;}
+.bp-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(99,102,241,0.15); }
+.input-unit { font-size:9px; color:#1e293b; text-align:center; margin-top:4px; font-family:monospace; }
 
-  /* Inputs */
-  .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
-  .input-label { font-size: 9px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; font-family: monospace; margin-bottom: 4px; }
-  .input-hint { font-size: 10px; color: #334155; font-family: monospace; margin-bottom: 8px; }
-  .bp-input {
-    width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 10px; padding: 14px 8px; color: #f1f5f9; font-size: 36px; font-weight: 300;
-    text-align: center; outline: none; font-family: monospace;
-    -webkit-appearance: none; -moz-appearance: textfield; appearance: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .bp-input::-webkit-outer-spin-button, .bp-input::-webkit-inner-spin-button { -webkit-appearance: none; }
-  .bp-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
-  .input-unit { font-size: 9px; color: #1e293b; text-align: center; margin-top: 5px; font-family: monospace; }
+/* PREVIEW */
+.preview-badge { border-radius:10px; padding:10px 14px; margin-bottom:16px; display:flex; align-items:center; gap:10px; animation:fadeIn 0.25s ease; }
 
-  /* Preview */
-  .preview-badge {
-    border-radius: 10px; padding: 11px 14px; margin-bottom: 18px;
-    display: flex; align-items: center; gap: 10px;
-    animation: fadeIn 0.25s ease;
-  }
-  .preview-badge .bv { color: #475569; font-size: 12px; margin-left: auto; font-family: monospace; }
+/* BUTTONS */
+.save-btn {
+  width:100%; padding:15px; border:none; border-radius:12px; color:white;
+  font-size:11px; letter-spacing:3px; text-transform:uppercase; cursor:pointer;
+  font-family:monospace; font-weight:700; transition:all 0.3s;
+  background:linear-gradient(135deg,#4f46e5,#6366f1);
+  box-shadow:0 4px 20px rgba(99,102,241,0.3);
+}
+.save-btn:disabled { background:rgba(255,255,255,0.05); color:#334155; box-shadow:none; cursor:not-allowed; }
+.save-btn.saved { background:linear-gradient(135deg,#22c55e,#16a34a); box-shadow:0 4px 20px rgba(34,197,94,0.3); }
 
-  /* Save button */
-  .save-btn {
-    width: 100%; padding: 16px; border: none; border-radius: 12px;
-    color: white; font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
-    cursor: pointer; font-family: monospace; font-weight: 700;
-    transition: all 0.3s; -webkit-tap-highlight-color: transparent;
-    background: linear-gradient(135deg, #4f46e5, #6366f1);
-    box-shadow: 0 4px 20px rgba(99,102,241,0.3);
-  }
-  .save-btn:disabled { background: rgba(255,255,255,0.05); color: #334155; box-shadow: none; cursor: not-allowed; }
-  .save-btn.saved { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 4px 20px rgba(34,197,94,0.3); }
+/* STAT GRID */
+.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.stat-box { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:14px 12px; text-align:center; }
+.stat-label { font-size:8px; letter-spacing:2px; color:#334155; text-transform:uppercase; font-family:monospace; margin-bottom:6px; }
+.stat-value { font-size:26px; font-weight:300; font-family:monospace; color:#f1f5f9; line-height:1; }
+.stat-unit { font-size:9px; color:#475569; font-family:monospace; margin-top:2px; }
+.stat-cat { font-size:10px; font-weight:700; font-family:monospace; margin-top:4px; }
 
-  /* Reference */
-  .ref-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 16px; }
-  .ref-title { font-size: 9px; letter-spacing: 3px; color: #334155; text-transform: uppercase; font-family: monospace; margin-bottom: 12px; }
-  .ref-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); align-items: center; }
-  .ref-row:last-child { border-bottom: none; }
-  .ref-val { color: #334155; font-size: 12px; font-family: monospace; }
-  .ref-lbl { font-size: 11px; font-weight: 700; font-family: monospace; }
+/* LATEST */
+.latest-card { border-radius:14px; padding:22px 16px; margin-bottom:14px; text-align:center; position:relative; overflow:hidden; }
+.latest-title { font-size:9px; letter-spacing:4px; text-transform:uppercase; font-family:monospace; margin-bottom:14px; }
+.latest-val { font-size:56px; font-weight:300; color:#f8fafc; line-height:1; font-family:monospace; }
+.latest-sep { font-size:26px; color:#334155; }
+.latest-unit { font-size:11px; color:#475569; font-family:monospace; margin-bottom:14px; }
+.cat-pill { display:inline-flex; align-items:center; gap:8px; border-radius:20px; padding:6px 16px; }
+.cat-pill-text { font-weight:700; font-size:13px; font-family:monospace; }
+.latest-time { font-size:11px; color:#334155; margin-top:12px; font-family:monospace; }
 
-  /* Latest card */
-  .latest-card { border-radius: 16px; padding: 24px 18px; margin-bottom: 16px; text-align: center; position: relative; overflow: hidden; }
-  .latest-title { font-size: 9px; letter-spacing: 4px; text-transform: uppercase; font-family: monospace; margin-bottom: 16px; }
-  .latest-val { font-size: 58px; font-weight: 300; color: #f8fafc; line-height: 1; font-family: monospace; }
-  .latest-sep { font-size: 28px; color: #334155; }
-  .latest-unit { font-size: 11px; color: #475569; font-family: monospace; margin-bottom: 16px; }
-  .cat-pill { display: inline-flex; align-items: center; gap: 8px; border-radius: 20px; padding: 7px 18px; }
-  .cat-pill-text { font-weight: 700; font-size: 14px; font-family: monospace; }
-  .latest-time { font-size: 11px; color: #334155; margin-top: 14px; font-family: monospace; }
+/* CHART */
+.chart-wrap { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:14px; padding:18px 14px; margin-bottom:14px; }
+.chart-title { font-size:9px; letter-spacing:3px; color:var(--accent); text-transform:uppercase; font-family:monospace; margin-bottom:14px; }
+.chart-legend { display:flex; gap:16px; margin-bottom:12px; }
+.legend-item { display:flex; align-items:center; gap:5px; font-size:10px; color:#475569; font-family:monospace; }
+.legend-dot { width:8px; height:8px; border-radius:50%; }
 
-  /* Avg */
-  .avg-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
-  .avg-label { font-size: 9px; color: #334155; letter-spacing: 2px; text-transform: uppercase; font-family: monospace; margin-bottom: 4px; }
-  .avg-val { font-size: 24px; font-weight: 300; font-family: monospace; color: #e2e8f0; }
+/* TIPS */
+.tips-card { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:14px; padding:18px 14px; }
+.tips-title { font-size:9px; letter-spacing:4px; color:var(--accent); text-transform:uppercase; font-family:monospace; margin-bottom:14px; }
+.tip-row { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
+.tip-row:last-child { border-bottom:none; }
+.tip-num { width:22px; height:22px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; font-family:monospace; }
+.tip-text { font-size:13px; color:#94a3b8; line-height:1.65; }
 
-  /* Tips */
-  .tips-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; padding: 18px 16px; }
-  .tips-title { font-size: 9px; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; font-family: monospace; margin-bottom: 16px; }
-  .tip-row { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
-  .tip-row:last-child { border-bottom: none; }
-  .tip-num { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; font-family: monospace; }
-  .tip-text { font-size: 13px; color: #94a3b8; line-height: 1.7; }
+/* VERLAUF */
+.verlauf-count { font-size:9px; color:#334155; letter-spacing:3px; text-transform:uppercase; font-family:monospace; margin-bottom:12px; }
+.entry { background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.07); border-radius:10px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; gap:10px; }
+.entry-val { font-size:20px; font-weight:300; font-family:monospace; color:#f1f5f9; }
+.entry-time { font-size:10px; color:#334155; margin-top:3px; font-family:monospace; }
+.entry-cat { font-size:10px; font-weight:700; font-family:monospace; margin-bottom:6px; }
+.del-btn { background:none; border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:4px 9px; color:#334155; cursor:pointer; font-size:10px; font-family:monospace; transition:all 0.2s; }
+.del-btn:hover { border-color:#ef4444; color:#ef4444; }
 
-  /* Verlauf */
-  .verlauf-count { font-size: 9px; color: #334155; letter-spacing: 3px; text-transform: uppercase; font-family: monospace; margin-bottom: 14px; }
-  .entry { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 13px 14px; margin-bottom: 9px; display: flex; align-items: center; gap: 12px; }
-  .entry-val { font-size: 22px; font-weight: 300; font-family: monospace; color: #f1f5f9; }
-  .entry-time { font-size: 11px; color: #334155; margin-top: 3px; font-family: monospace; }
-  .entry-cat { font-size: 11px; font-weight: 700; font-family: monospace; margin-bottom: 7px; }
-  .del-btn { background: none; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 5px 10px; color: #334155; cursor: pointer; font-size: 10px; font-family: monospace; }
+/* EXPORT/IMPORT */
+.io-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.io-btn { padding:13px 8px; border:1px solid rgba(255,255,255,0.1); border-radius:10px; background:rgba(255,255,255,0.03); color:#94a3b8; font-size:10px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; font-family:monospace; font-weight:700; transition:all 0.2s; text-align:center; }
+.io-btn:hover { border-color:var(--accent); color:var(--accent); }
+.io-btn.import { border-color:rgba(99,102,241,0.3); }
 
-  /* Empty */
-  .empty { text-align: center; padding: 60px 20px; color: #334155; }
-  .empty-icon { font-size: 44px; margin-bottom: 14px; opacity: 0.35; }
-  .empty-text { font-family: monospace; font-size: 13px; letter-spacing: 1px; }
+/* REF */
+.ref-card { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:12px; padding:16px 14px; }
+.ref-title { font-size:9px; letter-spacing:3px; color:#334155; text-transform:uppercase; font-family:monospace; margin-bottom:12px; }
+.ref-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.04); align-items:center; }
+.ref-row:last-child { border-bottom:none; }
 
-  /* Install banner */
-  .install-banner {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
-    background: rgba(99,102,241,0.95); backdrop-filter: blur(10px);
-    padding: 14px 18px; display: flex; align-items: center; gap: 12px;
-    border-top: 1px solid rgba(255,255,255,0.2);
-    animation: slideUp 0.3s ease;
-  }
-  .install-banner p { flex: 1; font-size: 13px; color: white; font-family: monospace; }
-  .install-btn { background: white; color: #4f46e5; border: none; border-radius: 8px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: monospace; white-space: nowrap; }
-  .install-close { background: none; border: none; color: rgba(255,255,255,0.6); font-size: 20px; cursor: pointer; padding: 0 4px; }
+/* TOAST */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#22c55e; color:white; padding:10px 20px; border-radius:20px; font-family:monospace; font-size:12px; font-weight:700; z-index:200; animation:fadeIn 0.3s ease; white-space:nowrap; }
 
-  /* Footer */
-  .footer { text-align: center; padding: 0 20px 10px; color: #1e293b; font-size: 9px; font-family: monospace; letter-spacing: 1px; }
+/* INSTALL */
+.install-banner { position:fixed; bottom:0; left:0; right:0; z-index:100; background:rgba(99,102,241,0.95); backdrop-filter:blur(10px); padding:14px 16px; display:flex; align-items:center; gap:10px; border-top:1px solid rgba(255,255,255,0.2); animation:slideUp 0.3s ease; }
+.install-banner p { flex:1; font-size:12px; color:white; font-family:monospace; }
+.install-btn { background:white; color:#4f46e5; border:none; border-radius:8px; padding:8px 14px; font-size:11px; font-weight:700; cursor:pointer; font-family:monospace; white-space:nowrap; }
+.install-close { background:none; border:none; color:rgba(255,255,255,0.6); font-size:20px; cursor:pointer; padding:0 4px; }
 
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-  @keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
+.empty { text-align:center; padding:60px 20px; color:#334155; }
+.empty-icon { font-size:44px; margin-bottom:14px; opacity:0.3; }
+.empty-text { font-family:monospace; font-size:13px; letter-spacing:1px; }
+.footer { text-align:center; padding:0 20px 10px; color:#1e293b; font-size:9px; font-family:monospace; letter-spacing:1px; }
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:none} }
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
 <div class="header">
   <div class="header-sub">◈ Medizinisches Monitoring ◈</div>
   <h1>Blutdruck<span>Monitor</span></h1>
   <div class="header-date" id="headerDate"></div>
-  <svg class="pulse-line" id="pulsesvg" width="80" height="28" viewBox="0 0 80 28" style="display:none;">
-    <polyline id="pulsePath" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
 </div>
 
-<!-- TABS -->
 <div class="tabs">
   <button class="tab-btn active" onclick="switchTab('eingabe',this)">⊕ Messung</button>
   <button class="tab-btn" onclick="switchTab('auswertung',this)">◎ Auswertung</button>
   <button class="tab-btn" onclick="switchTab('verlauf',this)">≡ Verlauf</button>
 </div>
 
-<!-- CONTENT -->
 <div class="content">
   <div class="inner">
 
@@ -253,14 +201,30 @@ document.write('<link rel="manifest" href="' + manifestURL + '">');
         <button class="save-btn" id="saveBtn" onclick="saveMeasurement()" disabled>Messung speichern</button>
       </div>
 
+      <!-- Export / Import -->
+      <div class="card">
+        <div class="card-title">Datensicherung</div>
+        <div class="io-grid">
+          <button class="io-btn" onclick="exportData()">⬇ Exportieren</button>
+          <label class="io-btn import" style="cursor:pointer;">
+            ⬆ Importieren
+            <input type="file" accept=".json" onchange="importData(event)" style="display:none;">
+          </label>
+        </div>
+        <div style="font-size:11px;color:#334155;font-family:monospace;line-height:1.6;">
+          Export speichert alle Messungen als Datei.<br>
+          Import lädt eine gesicherte Datei wieder ein.
+        </div>
+      </div>
+
       <div class="ref-card">
         <div class="ref-title">Referenzwerte WHO</div>
-        <div class="ref-row"><span class="ref-val">&lt; 120 / 80</span><span class="ref-lbl" style="color:#4ade80">Optimal</span></div>
-        <div class="ref-row"><span class="ref-val">&lt; 130 / 85</span><span class="ref-lbl" style="color:#a3e635">Normal</span></div>
-        <div class="ref-row"><span class="ref-val">&lt; 140 / 90</span><span class="ref-lbl" style="color:#facc15">Hochnormal</span></div>
-        <div class="ref-row"><span class="ref-val">&lt; 160 / 100</span><span class="ref-lbl" style="color:#fb923c">Hypertonie Grad 1</span></div>
-        <div class="ref-row"><span class="ref-val">&lt; 180 / 110</span><span class="ref-lbl" style="color:#f87171">Hypertonie Grad 2</span></div>
-        <div class="ref-row"><span class="ref-val">≥ 180 / 110</span><span class="ref-lbl" style="color:#ef4444">Hypertonie Grad 3</span></div>
+        <div class="ref-row"><span style="color:#334155;font-size:12px;font-family:monospace;">&lt; 120 / 80</span><span style="color:#4ade80;font-size:11px;font-weight:700;font-family:monospace;">Optimal</span></div>
+        <div class="ref-row"><span style="color:#334155;font-size:12px;font-family:monospace;">&lt; 130 / 85</span><span style="color:#a3e635;font-size:11px;font-weight:700;font-family:monospace;">Normal</span></div>
+        <div class="ref-row"><span style="color:#334155;font-size:12px;font-family:monospace;">&lt; 140 / 90</span><span style="color:#facc15;font-size:11px;font-weight:700;font-family:monospace;">Hochnormal</span></div>
+        <div class="ref-row"><span style="color:#334155;font-size:12px;font-family:monospace;">&lt; 160 / 100</span><span style="color:#fb923c;font-size:11px;font-weight:700;font-family:monospace;">Hypertonie Grad 1</span></div>
+        <div class="ref-row"><span style="color:#334155;font-size:12px;font-family:monospace;">&lt; 180 / 110</span><span style="color:#f87171;font-size:11px;font-weight:700;font-family:monospace;">Hypertonie Grad 2</span></div>
+        <div class="ref-row"><span style="color:#334155;font-size:12px;font-family:monospace;">≥ 180 / 110</span><span style="color:#ef4444;font-size:11px;font-weight:700;font-family:monospace;">Hypertonie Grad 3</span></div>
       </div>
     </div>
 
@@ -287,15 +251,15 @@ document.write('<link rel="manifest" href="' + manifestURL + '">');
 
 <script>
 // ── DATA ──────────────────────────────────────────────────────────────────────
-const STORAGE_KEY = "blutdruck_pwa_v1";
+const STORAGE_KEY = "blutdruck_pwa_v2";
 
 const CATS = [
-  { label:"Optimal",           color:"#4ade80", score:0, icon:"◆", test:(s,d)=>s<120&&d<80  },
-  { label:"Normal",            color:"#a3e635", score:1, icon:"◆", test:(s,d)=>s<130&&d<85  },
-  { label:"Hochnormal",        color:"#facc15", score:2, icon:"▲", test:(s,d)=>s<140&&d<90  },
-  { label:"Hypertonie Grad 1", color:"#fb923c", score:3, icon:"▲", test:(s,d)=>s<160&&d<100 },
-  { label:"Hypertonie Grad 2", color:"#f87171", score:4, icon:"●", test:(s,d)=>s<180&&d<110 },
-  { label:"Hypertonie Grad 3", color:"#ef4444", score:5, icon:"●", test:()=>true             },
+  {label:"Optimal",           color:"#4ade80", score:0, icon:"◆", test:(s,d)=>s<120&&d<80  },
+  {label:"Normal",            color:"#a3e635", score:1, icon:"◆", test:(s,d)=>s<130&&d<85  },
+  {label:"Hochnormal",        color:"#facc15", score:2, icon:"▲", test:(s,d)=>s<140&&d<90  },
+  {label:"Hypertonie Grad 1", color:"#fb923c", score:3, icon:"▲", test:(s,d)=>s<160&&d<100 },
+  {label:"Hypertonie Grad 2", color:"#f87171", score:4, icon:"●", test:(s,d)=>s<180&&d<110 },
+  {label:"Hypertonie Grad 3", color:"#ef4444", score:5, icon:"●", test:()=>true             },
 ];
 
 const TIPS = {
@@ -310,33 +274,24 @@ const TIPS = {
 function getCat(s,d){ return CATS.find(c=>c.test(s,d)); }
 function fmtDate(iso){ return new Date(iso).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}); }
 function fmtTime(iso){ return new Date(iso).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); }
+function fmtShort(iso){ return new Date(iso).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}); }
+function loadData(){ try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[];}catch{return[];} }
+function saveData(d){ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(d));}catch{} }
 
-function loadData(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]; }catch{ return []; } }
-function saveData(d){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(d)); }catch{} }
+function showToast(msg, color="#22c55e"){
+  const t=document.createElement("div");
+  t.className="toast"; t.textContent=msg; t.style.background=color;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2500);
+}
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 document.getElementById("headerDate").textContent = new Date().toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
-updatePulse();
-
-function updatePulse(){
-  const data = loadData();
-  if(!data.length) return;
-  const cat = getCat(data[0].sys, data[0].dia);
-  const svg = document.getElementById("pulsesvg");
-  const path = document.getElementById("pulsePath");
-  if(path){
-    path.setAttribute("stroke", cat.color);
-    path.setAttribute("points","0,14 10,14 16,3 22,25 28,14 38,14 44,9 50,19 56,14 80,14");
-    path.style.filter = `drop-shadow(0 0 3px ${cat.color})`;
-    document.getElementById("pulsesvg") && (document.getElementById("pulsesvg").style.display="block");
-  }
-  document.getElementById("pulsesvg") && (document.getElementById("pulsesvg").style.display="block");
-}
 
 // ── TABS ──────────────────────────────────────────────────────────────────────
-function switchTab(name, btn){
+function switchTab(name,btn){
   ["eingabe","auswertung","verlauf"].forEach(t=>{
-    document.getElementById("tab-"+t).style.display = t===name?"block":"none";
+    document.getElementById("tab-"+t).style.display=t===name?"block":"none";
   });
   document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
   if(btn) btn.classList.add("active");
@@ -356,11 +311,8 @@ function updatePreview(){
     prev.style.display="flex";
     prev.style.background=cat.color+"18";
     prev.style.border="1px solid "+cat.color+"44";
-    prev.innerHTML=`<span style="color:${cat.color};font-size:16px">${cat.icon}</span><span style="color:${cat.color};font-weight:700;font-size:13px;font-family:monospace">${cat.label}</span><span class="bv">${s}/${d} mmHg</span>`;
-  } else {
-    btn.disabled=true;
-    prev.style.display="none";
-  }
+    prev.innerHTML=`<span style="color:${cat.color};font-size:16px">${cat.icon}</span><span style="color:${cat.color};font-weight:700;font-size:13px;font-family:monospace">${cat.label}</span><span style="color:#475569;font-size:12px;margin-left:auto;font-family:monospace">${s}/${d} mmHg</span>`;
+  } else { btn.disabled=true; prev.style.display="none"; }
 }
 
 function saveMeasurement(){
@@ -375,14 +327,153 @@ function saveMeasurement(){
   document.getElementById("preview").style.display="none";
   document.getElementById("saveBtn").disabled=true;
   const btn=document.getElementById("saveBtn");
-  btn.textContent="✓ Gespeichert";
-  btn.classList.add("saved");
-  updatePulse();
+  btn.textContent="✓ Gespeichert"; btn.classList.add("saved");
   setTimeout(()=>{
-    btn.textContent="Messung speichern";
-    btn.classList.remove("saved");
-    switchTab("auswertung", document.querySelectorAll(".tab-btn")[1]);
+    btn.textContent="Messung speichern"; btn.classList.remove("saved");
+    switchTab("auswertung",document.querySelectorAll(".tab-btn")[1]);
   },1200);
+}
+
+// ── EXPORT / IMPORT ───────────────────────────────────────────────────────────
+function exportData(){
+  const data=loadData();
+  if(!data.length){ showToast("Keine Daten vorhanden","#f97316"); return; }
+  const json=JSON.stringify({version:2,exported:new Date().toISOString(),measurements:data},null,2);
+  const blob=new Blob([json],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  const date=new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}).replace(/\./g,"-");
+  a.href=url; a.download=`blutdruck-sicherung-${date}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast(`${data.length} Messungen exportiert`);
+}
+
+function importData(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const json=JSON.parse(ev.target.result);
+      let measurements=[];
+      if(json.measurements) measurements=json.measurements;
+      else if(Array.isArray(json)) measurements=json;
+      else throw new Error("Ungültiges Format");
+      if(!measurements.length){ showToast("Keine Daten in der Datei","#f97316"); return; }
+      const existing=loadData();
+      const existingIds=new Set(existing.map(m=>m.id));
+      const newEntries=measurements.filter(m=>!existingIds.has(m.id));
+      const merged=[...existing,...newEntries].sort((a,b)=>new Date(b.date)-new Date(a.date));
+      saveData(merged);
+      showToast(`${newEntries.length} neue Messungen importiert`);
+      e.target.value="";
+    }catch(err){ showToast("Fehler beim Importieren","#ef4444"); }
+  };
+  reader.readAsText(file);
+}
+
+// ── CHART ─────────────────────────────────────────────────────────────────────
+function buildChart(data){
+  const pts = data.slice(0,14).reverse();
+  if(pts.length < 2) return "";
+
+  const W=320, H=140, PL=36, PR=10, PT=10, PB=28;
+  const cW=W-PL-PR, cH=H-PT-PB;
+
+  const allVals=[...pts.map(p=>p.sys),...pts.map(p=>p.dia),70,180];
+  const minV=Math.floor(Math.min(...allVals)/10)*10-5;
+  const maxV=Math.ceil(Math.max(...allVals)/10)*10+5;
+
+  function xPos(i){ return PL + (i/(pts.length-1))*cW; }
+  function yPos(v){ return PT + (1-(v-minV)/(maxV-minV))*cH; }
+
+  // Zone bands
+  const zones=[
+    {min:0,   max:120, color:"#4ade8008"},
+    {min:120, max:130, color:"#a3e63508"},
+    {min:130, max:140, color:"#facc1508"},
+    {min:140, max:160, color:"#fb923c10"},
+    {min:160, max:180, color:"#f8717110"},
+    {min:180, max:999, color:"#ef444410"},
+  ];
+
+  let zoneBands="";
+  zones.forEach(z=>{
+    const y1=Math.max(PT,yPos(Math.min(z.max,maxV)));
+    const y2=Math.min(PT+cH,yPos(Math.max(z.min,minV)));
+    if(y2>y1) zoneBands+=`<rect x="${PL}" y="${y1}" width="${cW}" height="${y2-y1}" fill="${z.color}"/>`;
+  });
+
+  // Grid lines
+  let gridLines="";
+  for(let v=Math.ceil(minV/10)*10;v<=maxV;v+=10){
+    const y=yPos(v);
+    gridLines+=`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>`;
+    gridLines+=`<text x="${PL-4}" y="${y+4}" text-anchor="end" font-size="8" fill="#334155" font-family="monospace">${v}</text>`;
+  }
+
+  // Paths
+  const sysPath=pts.map((p,i)=>`${i===0?"M":"L"}${xPos(i)},${yPos(p.sys)}`).join(" ");
+  const diaPath=pts.map((p,i)=>`${i===0?"M":"L"}${xPos(i)},${yPos(p.dia)}`).join(" ");
+
+  // Area fill
+  const sysArea=sysPath+` L${xPos(pts.length-1)},${PT+cH} L${xPos(0)},${PT+cH} Z`;
+  const diaArea=diaPath+` L${xPos(pts.length-1)},${PT+cH} L${xPos(0)},${PT+cH} Z`;
+
+  // X labels (max 5)
+  let xLabels="";
+  const step=Math.max(1,Math.floor(pts.length/5));
+  pts.forEach((p,i)=>{
+    if(i%step===0||i===pts.length-1){
+      xLabels+=`<text x="${xPos(i)}" y="${H-6}" text-anchor="middle" font-size="8" fill="#334155" font-family="monospace">${fmtShort(p.date)}</text>`;
+    }
+  });
+
+  // Dots
+  let sysDots="", diaDots="";
+  pts.forEach((p,i)=>{
+    const cat=getCat(p.sys,p.dia);
+    sysDots+=`<circle cx="${xPos(i)}" cy="${yPos(p.sys)}" r="3" fill="${cat.color}" stroke="#080c14" stroke-width="1.5"/>`;
+    diaDots+=`<circle cx="${xPos(i)}" cy="${yPos(p.dia)}" r="2.5" fill="#818cf8" stroke="#080c14" stroke-width="1.5"/>`;
+  });
+
+  // Reference lines
+  const refLines=[
+    {v:120,color:"#4ade8044"},{v:130,color:"#a3e63544"},
+    {v:140,color:"#facc1566"},{v:160,color:"#fb923c44"},
+  ];
+  let refs="";
+  refLines.forEach(r=>{
+    if(r.v>=minV&&r.v<=maxV){
+      refs+=`<line x1="${PL}" y1="${yPos(r.v)}" x2="${W-PR}" y2="${yPos(r.v)}" stroke="${r.color}" stroke-width="1" stroke-dasharray="3,3"/>`;
+    }
+  });
+
+  return `
+    <div class="chart-wrap">
+      <div class="chart-title">◈ Verlaufskurve (letzte ${pts.length} Messungen)</div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div>Systolisch</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#818cf8"></div>Diastolisch</div>
+      </div>
+      <svg width="100%" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+        <defs>
+          <linearGradient id="sysGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6366f1" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="diaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#818cf8" stop-opacity="0.15"/>
+            <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${zoneBands}${gridLines}${refs}
+        <path d="${sysArea}" fill="url(#sysGrad)"/>
+        <path d="${diaArea}" fill="url(#diaGrad)"/>
+        <path d="${sysPath}" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${diaPath}" fill="none" stroke="#818cf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        ${sysDots}${diaDots}${xLabels}
+      </svg>
+    </div>`;
 }
 
 // ── AUSWERTUNG ────────────────────────────────────────────────────────────────
@@ -393,28 +484,43 @@ function renderAuswertung(){
     el.innerHTML=`<div class="empty"><div class="empty-icon">♡</div><div class="empty-text">Noch keine Messungen vorhanden.</div></div>`;
     return;
   }
+
   const m=data[0], cat=getCat(m.sys,m.dia), tips=TIPS[cat.score];
 
-  let avgHtml="";
-  if(data.length>1){
-    const aS=Math.round(data.reduce((a,x)=>a+x.sys,0)/data.length);
-    const aD=Math.round(data.reduce((a,x)=>a+x.dia,0)/data.length);
-    const aC=getCat(aS,aD);
-    // sparkline
-    const vals=data.map(x=>x.sys).slice(0,10).reverse();
-    const mn=Math.min(...vals)-5, mx=Math.max(...vals)+5;
-    const pts=vals.map((v,i)=>`${(i/(vals.length-1))*80},${28-((v-mn)/(mx-mn))*28}`).join(" ");
-    avgHtml=`<div class="avg-card">
-      <div>
-        <div class="avg-label">Ø Durchschnitt (${data.length} Messungen)</div>
-        <div class="avg-val">${aS}/${aD} <span style="font-size:11px;color:#475569">mmHg</span></div>
+  // Stats
+  const avg7=data.slice(0,7);
+  const avgS=Math.round(avg7.reduce((a,x)=>a+x.sys,0)/avg7.length);
+  const avgD=Math.round(avg7.reduce((a,x)=>a+x.dia,0)/avg7.length);
+  const avgCat=getCat(avgS,avgD);
+  const maxS=Math.max(...data.map(x=>x.sys));
+  const minS=Math.min(...data.map(x=>x.sys));
+  const pulse=m.sys-m.dia;
+
+  const statsHtml=`
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-label">Ø 7 Tage</div>
+        <div class="stat-value">${avgS}<span style="font-size:14px;color:#334155">/</span>${avgD}</div>
+        <div class="stat-unit">mmHg</div>
+        <div class="stat-cat" style="color:${avgCat.color}">${avgCat.label}</div>
       </div>
-      <div style="text-align:right">
-        <svg width="80" height="28" viewBox="0 0 80 28"><polyline points="${pts}" fill="none" stroke="${aC.color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
-        <div style="color:${aC.color};font-size:11px;font-weight:700;font-family:monospace;margin-top:2px">${aC.label}</div>
+      <div class="stat-box">
+        <div class="stat-label">Pulsdruck</div>
+        <div class="stat-value">${pulse}</div>
+        <div class="stat-unit">mmHg</div>
+        <div class="stat-cat" style="color:${pulse<40||pulse>60?"#f87171":"#4ade80"}">${pulse<40?"Niedrig":pulse>60?"Erhöht":"Normal"}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Höchstwert</div>
+        <div class="stat-value" style="font-size:22px">${maxS}</div>
+        <div class="stat-unit">systolisch</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Tiefstwert</div>
+        <div class="stat-value" style="font-size:22px">${minS}</div>
+        <div class="stat-unit">systolisch</div>
       </div>
     </div>`;
-  }
 
   const tipsHtml=tips.map((t,i)=>`
     <div class="tip-row">
@@ -433,7 +539,8 @@ function renderAuswertung(){
       </div>
       <div class="latest-time">${fmtDate(m.date)} · ${fmtTime(m.date)} Uhr</div>
     </div>
-    ${avgHtml}
+    ${statsHtml}
+    ${data.length>=2 ? buildChart(data) : ""}
     <div class="tips-card">
       <div class="tips-title">◈ Empfehlungen & Tipps</div>
       ${tipsHtml}
@@ -466,42 +573,28 @@ function renderVerlauf(){
 
 function delEntry(id){
   const data=loadData().filter(m=>m.id!==id);
-  saveData(data);
-  renderVerlauf();
+  saveData(data); renderVerlauf();
 }
 
-// ── PWA / SERVICE WORKER ──────────────────────────────────────────────────────
+// ── PWA ───────────────────────────────────────────────────────────────────────
 let deferredPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{
-  e.preventDefault();
-  deferredPrompt=e;
-  setTimeout(()=>{ document.getElementById("installBanner").style.display="flex"; },2000);
+  e.preventDefault(); deferredPrompt=e;
+  setTimeout(()=>{document.getElementById("installBanner").style.display="flex";},2000);
 });
-
 document.getElementById("installBtn").addEventListener("click",async()=>{
   if(!deferredPrompt) return;
   deferredPrompt.prompt();
-  const {outcome}=await deferredPrompt.userChoice;
+  await deferredPrompt.userChoice;
   deferredPrompt=null;
   document.getElementById("installBanner").style.display="none";
 });
+window.addEventListener("appinstalled",()=>{document.getElementById("installBanner").style.display="none";});
 
-window.addEventListener("appinstalled",()=>{
-  document.getElementById("installBanner").style.display="none";
-});
-
-// Register Service Worker for offline support
 if("serviceWorker" in navigator){
-  const swCode=`
-const CACHE="bpmonitor-v1";
-const ASSETS=[self.location.pathname];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
-self.addEventListener("fetch",e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const clone=res.clone();caches.open(CACHE).then(c=>c.put(e.request,clone));return res;}))));
-  `;
-  const swBlob=new Blob([swCode],{type:"application/javascript"});
-  const swURL=URL.createObjectURL(swBlob);
-  navigator.serviceWorker.register(swURL).catch(()=>{});
+  const sw=`const C="bp-v2",A=[self.location.pathname];self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));self.addEventListener("activate",e=>e.waitUntil(clients.claim()));self.addEventListener("fetch",e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cl=res.clone();caches.open(C).then(c=>c.put(e.request,cl));return res;}))));`;
+  const swBlob=new Blob([sw],{type:"application/javascript"});
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
 }
 </script>
 </body>
